@@ -10,6 +10,8 @@ jobs:
     permissions:
       # Required by EnricoMi/publish-unit-test-result-action to create a check run
       checks: write
+      # Required to download artifacts from the triggering workflow run
+      actions: read
     runs-on: ubuntu-latest
     # Only run on pull request triggered workflows
     if: github.event.workflow_run.event == 'pull_request' && github.actor != 'dependabot[bot]'
@@ -19,6 +21,10 @@ jobs:
         with:
           path: test-results
           pattern: pytest-results-*
+          # Without these two, download-artifact only looks at THIS run's
+          # artifacts (there are none) instead of the test run that triggered us.
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish Test Report
         uses: EnricoMi/publish-unit-test-result-action@v2
