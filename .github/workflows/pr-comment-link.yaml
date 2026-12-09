@@ -17,7 +17,7 @@ jobs:
     if: github.event.workflow_run.event == 'pull_request' && github.actor != 'dependabot[bot]'
     steps:
       - name: Download all test reports
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           path: test-results
           pattern: pytest-results-*
@@ -45,7 +45,7 @@ jobs:
     steps:
       - name: Create success comment
         if: github.event.workflow_run.conclusion == 'success'
-        uses: marocchino/sticky-pull-request-comment@v2
+        uses: marocchino/sticky-pull-request-comment@v3
         with:
           number: ${{ github.event.workflow_run.pull_requests[0].number }}
           header: test-report-link
@@ -56,7 +56,7 @@ jobs:
 
       - name: Create problem comment
         if: github.event.workflow_run.conclusion != 'success'
-        uses: marocchino/sticky-pull-request-comment@v2
+        uses: marocchino/sticky-pull-request-comment@v3
         with:
           number: ${{ github.event.workflow_run.pull_requests[0].number }}
           header: test-report-link
