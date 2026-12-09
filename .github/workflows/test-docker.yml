@@ -1,8 +1,14 @@
 name: 🐳 Test docker image
 on:
-  push:
-    branches: ["!main"]
   pull_request:
+  # Build on main too, so a bad merge or base-image change is caught
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   # Required to read the repository contents for checkout.
@@ -13,6 +19,7 @@ jobs:
     name: 🐳 Test docker image
     runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix:
         platform: [linux/amd64, linux/arm64, linux/arm/v7]
     steps:
