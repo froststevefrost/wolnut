@@ -2,6 +2,18 @@ name: 🐍 Test application code
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+  # Run on main too, so there's a baseline (and CodeQL has something to compare against)
+  push:
+    branches: [main]
+  # Weekly run catches breakage from new dependency/Python releases when no PR is open
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+# Cancel superseded runs on the same branch/PR
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   # Default all jobs to read-only access to the repository contents.
@@ -11,14 +23,14 @@ permissions:
 jobs:
   lint:
     name: 🧹 Lint Code
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
-      - name: Set up Python 3.13
+      - name: Set up Python (from .python-version)
         uses: actions/setup-python@v6
         with:
-          python-version: "3.13"
+          python-version-file: ".python-version"
 
       - name: Lint code
         continue-on-error: true  # don't block folks just because of code style
@@ -26,18 +38,18 @@ jobs:
           script/linting
 
   test-python:
-    name: 🧪 Run Unit Tests (Python ${{ matrix.python-version }}, ${{ matrix.os }})
+    name: 🧪 Run Unit Tests (Python ${{ matrix.python-version }})
     permissions:
       # This job needs read access to the repository contents for checkout.
       contents: read
       # This job needs write access to actions for uploading artifacts.
       actions: write
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
-        os: ["ubuntu-22.04", "ubuntu-24.04"]
+        # 3.10 reached end of life on 2026-10-01
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@v5
 
@@ -54,12 +66,12 @@ jobs:
         if: always() # Upload report even if tests fail
         uses: actions/upload-artifact@v4
         with:
-          name: pytest-results-${{ matrix.os }}-${{ matrix.python-version }}
+          name: pytest-results-${{ matrix.python-version }}
           path: pytest.xml
 
   analyze-coverage:
     name: 📊 Analyze Coverage
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     permissions:
       # This job needs read access to the repository contents for checkout.
       contents: read
@@ -69,10 +81,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Set up Python 3.13
+      - name: Set up Python (from .python-version)
         uses: actions/setup-python@v6
         with:
-          python-version: "3.13"
+          python-version-file: ".python-version"
 
       - name: Generate Coverage Report
         run: |
