@@ -1,10 +1,10 @@
-services:
-    wolnut:
-        image: hardwarehaven/wolnut:latest
-        # build: .
-        container_name: wolnut
-        network_mode: host
-        restart: unless-stopped
-        volumes:
-            - ~/wolnut:/config
+name: wolnut
 
+services:
+  main:
+    #image: ghcr.io/froststevefrost/wolnut:latest
+    image: froststevefrost/wolnut:development
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - /containers/wolnut/config:/config

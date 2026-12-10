@@ -18,3 +18,4 @@ mp-test.py
 coverage/
 .coverage
 
+config/config.yaml
